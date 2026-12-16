@@ -90,6 +90,18 @@ class ExtractionTest(unittest.TestCase):
         self.assertIsNotNone(entry)
         self.assertEqual(entry.signature, "swap((address,uint24)[])")
 
+    def test_anonymous_event_skipped(self):
+        entry = AbiEntry.from_json(
+            {
+                "type": "event",
+                "name": "Ping",
+                "anonymous": True,
+                "inputs": [{"name": "who", "type": "address", "indexed": True}],
+            }
+        )
+        self.assertIsNotNone(entry)
+        self.assertEqual(event_topics((entry,)), ())
+
     def test_rejects_non_list_abi(self):
         with TemporaryDirectory() as tmp:
             path = Path(tmp) / "bad.json"
